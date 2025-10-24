@@ -50,7 +50,10 @@ description: "Task list template for feature implementation"
 
 - [ ] T001 Create project structure per implementation plan
 - [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T003 [P] Configure linting and formatting tools (zero warnings policy)
+- [ ] T004 [P] Setup code quality tooling (complexity analysis, coverage tracking)
+- [ ] T005 [P] Configure performance monitoring and observability
+- [ ] T006 [P] Setup accessibility testing tools (WCAG 2.1 AA compliance)
 
 ---
 
@@ -85,17 +88,21 @@ Examples of foundational tasks (adjust based on your project):
 
 - [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
 - [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T012 [P] [US1] Performance test for [critical path] (P95 < 200ms requirement)
+- [ ] T013 [P] [US1] Accessibility test for [UI components] (WCAG 2.1 AA requirement)
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T014 [P] [US1] Create [Entity1] model in src/models/[entity1].py (complexity <= 10)
+- [ ] T015 [P] [US1] Create [Entity2] model in src/models/[entity2].py (complexity <= 10)
+- [ ] T016 [US1] Implement [Service] in src/services/[service].py (depends on T014, T015)
+- [ ] T017 [US1] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T018 [US1] Add validation and error handling with user-friendly messages
+- [ ] T019 [US1] Add structured logging and monitoring for user story 1 operations
+- [ ] T020 [US1] Verify code coverage >= 80% unit, >= 70% integration
+- [ ] T021 [US1] Performance optimization (ensure P95 < 200ms for critical paths)
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+**Checkpoint**: At this point, User Story 1 should be fully functional, testable independently, and meet all quality gates
 
 ---
 
@@ -150,12 +157,14 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX [P] Documentation updates in docs/ (ensure 100% API documentation coverage)
+- [ ] TXXX Code cleanup and refactoring (verify complexity <= 10 for all modules)
+- [ ] TXXX Performance optimization across all stories (validate P95 < 200ms)
+- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/ (ensure 80% coverage)
+- [ ] TXXX Security hardening and vulnerability assessment
+- [ ] TXXX Accessibility audit (WCAG 2.1 AA compliance verification)
+- [ ] TXXX Technical debt analysis and reduction planning
+- [ ] TXXX Run quickstart.md validation and user journey testing
 
 ---
 

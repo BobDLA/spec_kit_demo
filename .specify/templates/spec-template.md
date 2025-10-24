@@ -104,7 +104,7 @@
 
 <!--
   ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
+  These must be technology-agnostic and measurable and align with constitution principles.
 -->
 
 ### Measurable Outcomes
@@ -113,3 +113,11 @@
 - **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+
+### Quality Performance Criteria
+
+- **SC-Q001**: Code coverage >= 80% unit, >= 70% integration
+- **SC-Q002**: API response times P95 < 200ms for all endpoints
+- **SC-Q003**: Zero lint warnings and maximum cyclomatic complexity <= 10
+- **SC-Q004**: WCAG 2.1 AA accessibility compliance achieved
+- **SC-Q005**: Technical debt ratio tracked and trending downward

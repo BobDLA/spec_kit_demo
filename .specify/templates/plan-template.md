@@ -31,7 +31,18 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**Quality Gates Verification:**
+- [ ] Code Quality Excellence: Complexity justified, documentation planned, single responsibility maintained
+- [ ] Test-First Development: Testing strategy defined, coverage targets established (80% unit, 70% integration)
+- [ ] UX Consistency: User journeys independently testable, accessibility considered (WCAG 2.1 AA)
+- [ ] Performance Requirements: Benchmarks defined (P95 < 200ms, < 3s load times), monitoring planned
+- [ ] Specification-Driven Workflow: Complete spec approved, traceability to requirements maintained
+
+**Compliance Status:**
+- [ ] All principles reviewed and addressed in design
+- [ ] Quality gates integrated into implementation plan
+- [ ] Performance benchmarks established and measurable
+- [ ] Documentation strategy aligned with standards
 
 ## Project Structure
 
