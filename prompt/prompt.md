@@ -93,3 +93,7 @@ Focus on concrete code examples showing the exact circuit options, disposal patt
 ## prompt 12
 **time**: 2025-10-24
 **content**: /speckit.tasks
+
+## prompt 13
+**time**: 2025-10-24
+**content**: /speckit.implement

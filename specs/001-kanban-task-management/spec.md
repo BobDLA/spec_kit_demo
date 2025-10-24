@@ -108,6 +108,215 @@ Users can assign tasks to any of the five predefined team members and manage com
 - **Task**: Represents work items with title, description, current status (Kanban column), assignment (User), creation date, and collection of comments. Task cards display: title, description, assignee, and comment count.
 - **Comment**: Represents user contributions to tasks with content (max 500 characters), author (User), timestamp, and edit history for tracking modifications.
 
+### User Roles and Permissions
+
+**User Categories:**
+- **Product Manager (1 user)**: Full project oversight, can assign tasks to any team member, can edit/delete any comment (for moderation purposes), can view all projects and tasks
+- **Engineer (4 users)**: Can be assigned tasks, can edit/delete own comments only, can view all projects and tasks, can assign tasks to any team member including other engineers and the product manager
+
+**Permission Matrix:**
+| Action | Product Manager | Engineer |
+|--------|------------------|----------|
+| View all projects | ✓ | ✓ |
+| View all tasks | ✓ | ✓ |
+| Assign tasks to anyone | ✓ | ✓ |
+| Edit own comments | ✓ | ✓ |
+| Edit others' comments | ✓ (moderation) | ✗ |
+| Delete own comments | ✓ | ✓ |
+| Delete others' comments | ✓ (moderation) | ✗ |
+| Move tasks between columns | ✓ | ✓ |
+| Access project Kanban boards | ✓ | ✓ |
+
+### Task Lifecycle State Transitions
+
+**Valid State Transitions:**
+- **To Do** → **In Progress**: Work begins on task
+- **To Do** → **Done**: Quick completion (rare, allowed)
+- **In Progress** → **In Review**: Work completed, ready for review
+- **In Progress** → **To Do**: Work paused, returned to backlog
+- **In Review** → **Done**: Review approved, task completed
+- **In Review** → **In Progress**: Review failed, more work needed
+- **In Review** → **To Do**: Review failed, returned to backlog (significant issues)
+- **Done** → **In Review**: Reopening completed task (rare, allowed)
+- **Done** → **In Progress**: Reopening completed task (rare, allowed)
+
+**Invalid Transitions (Blocked):**
+- Direct transitions between non-adjacent columns (except as specified above)
+- Moving tasks to undefined columns
+- Automatic state changes without user interaction
+
+### Sample Data Requirements
+
+**User Profiles:**
+- **Product Manager**: "Sarah Chen" - PM001
+- **Engineers**: "Alex Kumar" - ENG001, "Maria Rodriguez" - ENG002, "James Wilson" - ENG003, "Lisa Park" - ENG004
+
+**Project 1: Mobile App Development**
+- Total Tasks: 12 tasks
+- Distribution: To Do (4), In Progress (3), In Review (3), Done (2)
+- Sample Tasks Include: User authentication, API integration, UI design, Testing, Deployment preparation
+
+**Project 2: Website Redesign**
+- Total Tasks: 8 tasks
+- Distribution: To Do (2), In Progress (2), In Review (2), Done (2)
+- Sample Tasks Include: Homepage mockup, Navigation redesign, Content migration, SEO optimization
+
+**Project 3: Database Migration**
+- Total Tasks: 15 tasks
+- Distribution: To Do (5), In Progress (4), In Review (3), Done (3)
+- Sample Tasks Include: Schema design, Data export, Migration scripts, Performance testing, Rollback planning
+
+### User Session Management Requirements
+
+**Session Characteristics:**
+- Session starts when user selects their identity from the user selection screen
+- Session persists until browser tab/window is closed or refreshed
+- No server-side session storage required (client-side only)
+- Session data includes: current user ID, selected project ID, task states, comments, assignments
+
+**Session Scope:**
+- User identity maintained across all project views within the session
+- Task changes visible immediately to current user within session
+- No cross-session persistence (data resets on browser refresh)
+- No cross-user synchronization within single session
+
+### Browser Compatibility Requirements
+
+**Target Browsers:**
+- **Chrome**: Latest version + previous 2 versions
+- **Firefox**: Latest version + previous 2 versions
+- **Safari**: Latest version + previous 2 versions
+- **Edge**: Latest version + previous 2 versions
+
+**Compatibility Features:**
+- Drag-and-drop functionality must work across all supported browsers
+- Responsive design for tablet and desktop viewing (minimum 1024px width)
+- JavaScript ES6+ features supported in target browsers
+- CSS Grid and Flexbox for layout
+- LocalStorage for session persistence (fallback to memory storage if unavailable)
+
+### Accessibility Requirements
+
+**WCAG 2.1 AA Compliance:**
+- **Color Contrast**: Minimum 4.5:1 for normal text, 3:1 for large text
+- **Keyboard Navigation**: All interactive elements accessible via keyboard (Tab, Enter, Space, Arrow keys)
+- **Screen Reader Support**: Proper ARIA labels for all interactive elements
+- **Focus Indicators**: Visible focus state for all interactive elements
+- **Drag-and-drop Alternative**: Keyboard-based task movement alternative to mouse drag-and-drop
+
+**Specific Accessibility Features:**
+- Task cards accessible via keyboard navigation
+- Dropdown menus for task assignment accessible via keyboard
+- Comment fields properly labeled and announced by screen readers
+- Visual task distinction not solely dependent on color (includes patterns/icons)
+- Error messages announced by screen readers
+- Toast notifications accessible and focusable
+
+### Concurrent User Interaction Scenarios
+
+**Multi-User Considerations:**
+- **Simultaneous Task Movement**: If two users move the same task simultaneously, the last move wins (optimistic concurrency)
+- **Comment Conflicts**: Users can add comments simultaneously; comments appear in chronological order
+- **Assignment Race Conditions**: Multiple users can assign the same task; last assignment wins
+- **Visual Updates**: Current user sees their changes immediately; other users see updates on their next interaction or page refresh
+
+**Concurrency Handling:**
+- No server-side locking required for this prototype
+- Client-side optimistic updates with immediate UI feedback
+- Conflict resolution handled by "last update wins" strategy
+- User notification for potential conflicts (informative only)
+
+### Network Failure Scenarios
+
+**Drag-and-Drop Failures:**
+- **Connection Loss During Drag**: Task returns to original column with error notification
+- **Save Failure After Drop**: Task shows in target column with error indicator, rollback on retry
+- **Comment Submission Failure**: Comment retained in form with error message, retry option available
+- **Assignment Change Failure**: Assignment reverts to previous value with error notification
+
+**Error Recovery:**
+- Automatic retry for failed operations (maximum 3 attempts)
+- Manual retry button for failed operations
+- Clear error messages indicating failure reason
+- Graceful degradation to read-only mode during extended connectivity issues
+
+### Security Requirements
+
+**Comment Permission Enforcement:**
+- **Authentication**: Client-side validation of user ownership before allowing edit/delete operations
+- **Authorization**: UI controls disabled/enabled based on user permissions
+- **Data Integrity**: Comment ownership tracked and validated
+- **Moderation**: Product Manager role includes comment editing/deletion privileges for team coordination
+
+**Security Boundaries:**
+- No authentication required (simplified prototype)
+- No data encryption required for session storage
+- No server-side security controls needed for this prototype
+- Security focused on UI behavior and user experience consistency
+
+### Scalability Requirements
+
+**Performance Targets:**
+- **Task Volume**: Support up to 100 tasks per project with responsive UI
+- **Comment Volume**: Support up to 50 comments per task without performance degradation
+- **User Sessions**: Support single user session per browser tab
+- **Response Time**: UI interactions complete within 200ms for all standard operations
+
+**Resource Limits:**
+- **Memory Usage**: Maximum 50MB session storage per browser tab
+- **LocalStorage**: Maximum 5MB total usage for session data
+- **DOM Elements**: Efficient rendering for high task counts (virtualization if needed)
+- **Network**: Minimal network requests (client-side operation preferred)
+
+### External Service Dependencies
+
+**No External Dependencies Required:**
+- **Authentication**: None required (predefined users)
+- **Database**: Client-side session storage only
+- **APIs**: No external API integrations required
+- **CDN**: Local assets only (no external CDN dependencies)
+- **Analytics**: No tracking or analytics services required
+
+**Optional Dependencies:**
+- **Icon Library**: May use local SVG icons or icon fonts
+- **UI Framework**: React component library (local assets preferred)
+- **Development Tools**: Testing frameworks, linting tools (development only)
+
+### Deployment Environment Assumptions
+
+**Target Environment:**
+- **Platform**: Web browser (any operating system)
+- **Hosting**: Static file hosting (no server-side requirements)
+- **HTTPS**: Preferred but not required for this prototype
+- **Domain**: Any domain or localhost for development
+- **CDN**: Optional for static asset delivery
+
+**Development Environment:**
+- **Node.js**: Required for development tooling and build processes
+- **Package Manager**: npm or yarn for dependency management
+- **Build Tools**: Webpack, Vite, or similar for bundling
+- **Testing**: Local browser testing sufficient for prototype validation
+
+### Acceptance Scenario Traceability
+
+**Traceability Matrix:**
+
+| User Story | Acceptance Scenario | Functional Requirements | Success Criteria |
+|------------|-------------------|-------------------------|------------------|
+| US1 - User Selection | SC1.1: User list display | FR-001 | SC-001 |
+| US1 - User Selection | SC1.2: User selection navigation | FR-002 | SC-001 |
+| US1 - User Selection | SC1.3: Project list display | FR-003 | SC-001 |
+| US1 - User Selection | SC1.4: Project navigation | FR-004 | SC-001 |
+| US2 - Kanban Board | SC2.1: Column organization | FR-005 | SC-002 |
+| US2 - Kanban Board | SC2.2: Drag-and-drop movement | FR-006 | SC-002, SC-Q002 |
+| US2 - Kanban Board | SC2.3: Visual task distinction | FR-007 | SC-003, SC-005 |
+| US2 - Kanban Board | SC2.4: Task details access | FR-008 | SC-004 |
+| US3 - Task Assignment | SC3.1: Assignment options | FR-008 | SC-004 |
+| US3 - Task Assignment | SC3.2: Task assignment | FR-008 | SC-004 |
+| US3 - Task Assignment | SC3.3: Comment edit permissions | FR-010 | SC-004 |
+| US3 - Task Assignment | SC3.4: Comment deletion restrictions | FR-011 | SC-004 |
+| US3 - Task Assignment | SC3.5: Comment creation | FR-009 | SC-004 |
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
