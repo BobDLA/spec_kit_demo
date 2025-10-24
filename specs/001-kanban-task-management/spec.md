@@ -3,6 +3,17 @@
 **Feature Branch**: `[001-kanban-task-management]`
 **Created**: 2025-10-24
 **Status**: Draft
+
+## Clarifications
+
+### Session 2025-10-24
+
+- Q: Data persistence approach for task status, assignments, and comments? → A: Session persistence only (clears on browser refresh)
+- Q: What information should be displayed on each task card in the Kanban board? → A: Title + Description + Assignee + Comment count - Balanced information
+- Q: Preferred technology stack for implementation? → A: React + TypeScript + Local state management - Modern, type-safe, fast development
+- Q: Error handling strategy for invalid operations and failures? → A: Inline validation messages + Toast notifications - User-friendly feedback
+- Q: Character limits for comments on tasks? → A: 500 characters per comment - Balanced expression
+- Q: How many tasks should each sample project contain and how should they be distributed? → A: 5-15 tasks per project, randomly distributed across completion states, with at least one task in each stage
 **Input**: User description: "Develop Taskify, a team productivity platform. It should allow users to create projects, add team members, assign tasks, comment and move tasks between boards in Kanban style. In this initial phase for this feature, let's call it \"Create Taskify,\" let's have multiple users but the users will be declared ahead of time, predefined. I want five users in two different categories, one product manager and four engineers. Let's create three different sample projects. Let's have the standard Kanban columns for the status of each task, such as \"To Do,\" \"In Progress,\" \"In Review,\" and \"Done.\" There will be no login for this application as this is just the very first testing thing to ensure that our basic features are set up. For each task in the UI for a task card, you should be able to change the current status of the task between the different columns in the Kanban work board. You should be able to leave an unlimited number of comments for a particular card. You should be able to, from that task card, assign one of the valid users. When you first launch Taskify, it's going to give you a list of the five users to pick from. There will be no password required. When you click on a user, you go into the main view, which displays the list of projects. When you click on a project, you open the Kanban board for that project. You're going to see the columns. You'll be able to drag and drop cards back and forth between different columns. You will see any cards that are assigned to you, the currently logged in user, in a different color from all the other ones, so you can quickly see yours. You can edit any comments that you make, but you can't edit comments that other people made. You can delete any comments that you made, but you can't delete comments anybody else made."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -83,14 +94,19 @@ Users can assign tasks to any of the five predefined team members and manage com
 - **FR-010**: System MUST allow users to edit their own comments but prevent editing others' comments
 - **FR-011**: System MUST allow users to delete their own comments but prevent deleting others' comments
 - **FR-012**: System MUST include exactly three sample projects with pre-populated tasks for demonstration
-- **FR-013**: System MUST persist all changes (task status, assignments, comments) during the session
+- **FR-017**: Each sample project MUST contain 5-15 tasks randomly distributed across all Kanban columns
+- **FR-018**: Each sample project MUST have at least one task in each Kanban column (To Do, In Progress, In Review, Done)
+- **FR-013**: System MUST persist all changes (task status, assignments, comments) during the session using session persistence only (clears on browser refresh)
+- **FR-014**: System MUST enforce 500 character limit per comment
+- **FR-015**: System MUST provide inline validation messages and toast notifications for error handling
+- **FR-016**: System MUST be implemented using React + TypeScript with local state management
 
 ### Key Entities *(include if feature involves data)*
 
 - **User**: Represents team members with predefined roles (1 Product Manager, 4 Engineers). Each user has a name, role, and unique identifier for session tracking.
 - **Project**: Represents work containers with title, description, and collection of tasks. Each project has its own Kanban board.
-- **Task**: Represents work items with title, description, current status (Kanban column), assignment (User), creation date, and collection of comments.
-- **Comment**: Represents user contributions to tasks with content, author (User), timestamp, and edit history for tracking modifications.
+- **Task**: Represents work items with title, description, current status (Kanban column), assignment (User), creation date, and collection of comments. Task cards display: title, description, assignee, and comment count.
+- **Comment**: Represents user contributions to tasks with content (max 500 characters), author (User), timestamp, and edit history for tracking modifications.
 
 ## Success Criteria *(mandatory)*
 
@@ -109,3 +125,5 @@ Users can assign tasks to any of the five predefined team members and manage com
 - **SC-Q003**: Zero lint warnings and maximum cyclomatic complexity <= 10
 - **SC-Q004**: WCAG 2.1 AA accessibility compliance achieved for color contrast and keyboard navigation
 - **SC-Q005**: Technical debt ratio tracked and trending downward through regular refactoring
+- **SC-Q006**: All user interface errors provide inline validation messages and toast notifications
+- **SC-Q007**: Session persistence maintained without data loss during user interactions
