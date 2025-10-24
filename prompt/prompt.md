@@ -89,3 +89,7 @@ Focus on concrete Blazor Server code patterns showing component state synchroniz
 5. The exact configuration for circuit timeout, retention, and resource cleanup
 
 Focus on concrete code examples showing the exact circuit options, disposal patterns, and resource cleanup implementations. I need the specific patterns for preventing memory leaks in collaborative Blazor Server applications with many concurrent users.
+
+## prompt 12
+**time**: 2025-10-24
+**content**: /speckit.tasks
