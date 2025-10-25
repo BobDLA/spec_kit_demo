@@ -1,0 +1,865 @@
+openapi: 3.0.3
+info:
+  title: Taskify Kanban Management System API
+  description: REST API for managing projects, tasks, and comments with real-time collaboration
+  version: 1.0.0
+  contact:
+    name: Taskify Team
+servers:
+  - url: https://api.taskify.com/v1
+    description: Production server
+  - url: https://staging-api.taskify.com/v1
+    description: Staging server
+  - url: http://localhost:5001/v1
+    description: Development server
+
+paths:
+  # Projects API
+  /projects:
+    get:
+      summary: Get all projects
+      description: Retrieve a list of all active projects
+      tags:
+        - Projects
+      responses:
+        '200':
+          description: List of projects retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Project'
+                  message:
+                    type: string
+                    example: "Projects retrieved successfully"
+
+  /projects/{projectId}:
+    get:
+      summary: Get project by ID
+      description: Retrieve a specific project with all its tasks
+      tags:
+        - Projects
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Project retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/ProjectWithTasks'
+                  message:
+                    type: string
+                    example: "Project retrieved successfully"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Tasks API
+  /projects/{projectId}/tasks:
+    get:
+      summary: Get all tasks for a project
+      description: Retrieve all tasks in a project, optionally filtered by status
+      tags:
+        - Tasks
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: integer
+            enum: [1, 2, 3, 4]
+          description: Filter by task status (1=ToDo, 2=InProgress, 3=InReview, 4=Done)
+      responses:
+        '200':
+          description: Tasks retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+                  message:
+                    type: string
+                    example: "Tasks retrieved successfully"
+
+    post:
+      summary: Create a new task
+      description: Create a new task in the specified project
+      tags:
+        - Tasks
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  message:
+                    type: string
+                    example: "Task created successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}:
+    get:
+      summary: Get task by ID
+      description: Retrieve a specific task with all comments
+      tags:
+        - Tasks
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/TaskWithComments'
+                  message:
+                    type: string
+                    example: "Task retrieved successfully"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update task
+      description: Update task properties (title, description, status, assignment)
+      tags:
+        - Tasks
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  message:
+                    type: string
+                    example: "Task updated successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Delete task
+      description: Delete a task (soft delete)
+      tags:
+        - Tasks
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/Success'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/move:
+    put:
+      summary: Move task to different status/column
+      description: Move a task to a different Kanban column
+      tags:
+        - Tasks
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveTaskRequest'
+      responses:
+        '200':
+          description: Task moved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/Success'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Comments API
+  /tasks/{taskId}/comments:
+    get:
+      summary: Get all comments for a task
+      description: Retrieve all comments for a specific task
+      tags:
+        - Comments
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Comments retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+                  message:
+                    type: string
+                    example: "Comments retrieved successfully"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    post:
+      summary: Add comment to task
+      description: Add a new comment to a task
+      tags:
+        - Comments
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Comment added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Comment'
+                  message:
+                    type: string
+                    example: "Comment added successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /comments/{commentId}:
+    put:
+      summary: Update comment
+      description: Update an existing comment (only by author)
+      tags:
+        - Comments
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCommentRequest'
+      responses:
+        '200':
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/Comment'
+                  message:
+                    type: string
+                    example: "Comment updated successfully"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      summary: Delete comment
+      description: Delete a comment (only by author)
+      tags:
+        - Comments
+      parameters:
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Comment deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/Success'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Users API
+  /users:
+    get:
+      summary: Get all users
+      description: Retrieve all active users for assignment options
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Users retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  message:
+                    type: string
+                    example: "Users retrieved successfully"
+
+  /users/{userId}:
+    get:
+      summary: Get user by ID
+      description: Retrieve a specific user
+      tags:
+        - Users
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/User'
+                  message:
+                    type: string
+                    example: "User retrieved successfully"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # Notifications API
+  /notifications:
+    get:
+      summary: Get user notifications
+      description: Retrieve notifications for the current user
+      tags:
+        - Notifications
+      responses:
+        '200':
+          description: Notifications retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  message:
+                    type: string
+                    example: "Notifications retrieved successfully"
+
+    post:
+      summary: Mark notifications as read
+      description: Mark one or more notifications as read
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkNotificationsReadRequest'
+      responses:
+        '200':
+          description: Notifications marked as read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/responses/Success'
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "11111111-1111-1111-1111-111111111111"
+        name:
+          type: string
+          example: "Sarah Chen"
+        role:
+          type: string
+          enum: ["Product Manager", "Engineer"]
+          example: "Product Manager"
+        email:
+          type: string
+          format: email
+          example: "sarah.chen@taskify.com"
+        avatarUrl:
+          type: string
+          format: uri
+          example: "https://example.com/avatars/sarah.jpg"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T10:30:00Z"
+        isActive:
+          type: boolean
+          example: true
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+        title:
+          type: string
+          example: "Mobile App Redesign"
+        description:
+          type: string
+          example: "Complete redesign of the mobile application UI/UX"
+        owner:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T14:45:00Z"
+        taskCount:
+          type: integer
+          example: 12
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "task-12345678-1234-1234-1234-123456789012"
+        title:
+          type: string
+          example: "Design login screen"
+        description:
+          type: string
+          example: "Create mockups and wireframes for the new login screen"
+        status:
+          type: integer
+          enum: [1, 2, 3, 4]
+          example: 2
+        statusName:
+          type: string
+          enum: ["To Do", "In Progress", "In Review", "Done"]
+          example: "In Progress"
+        assignedUser:
+          $ref: '#/components/schemas/User'
+        createdBy:
+          $ref: '#/components/schemas/User'
+        project:
+          $ref: '#/components/schemas/Project'
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T14:45:00Z"
+        order:
+          type: integer
+          example: 3
+        commentCount:
+          type: integer
+          example: 5
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "comment-87654321-4321-4321-4321-210987654321"
+        content:
+          type: string
+          example: "This looks great! I made some minor adjustments to the spacing."
+        author:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T15:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T15:35:00Z"
+        isEdited:
+          type: boolean
+          example: true
+        editedBy:
+          $ref: '#/components/schemas/User'
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "notif-99999999-9999-9999-9999-999999999999"
+        type:
+          type: string
+          enum: ["task_assigned", "task_commented", "task_status_changed", "project_updated"]
+          example: "task_assigned"
+        title:
+          type: string
+          example: "Task assigned to you"
+        message:
+          type: string
+          example: "You have been assigned to task: Design login screen"
+        isRead:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: "2025-10-24T16:00:00Z"
+        relatedTask:
+          $ref: '#/components/schemas/Task'
+        relatedProject:
+          $ref: '#/components/schemas/Project'
+
+    # Request DTOs
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          example: "Design login screen"
+        description:
+          type: string
+          maxLength: 2000
+          example: "Create mockups and wireframes for the new login screen"
+        assignedUserId:
+          type: string
+          format: uuid
+          example: "22222222-2222-2222-2222-222222222222"
+        status:
+          type: integer
+          enum: [1, 2, 3, 4]
+          default: 1
+          example: 1
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          example: "Design login screen"
+        description:
+          type: string
+          maxLength: 2000
+          example: "Create mockups and wireframes for the new login screen"
+        assignedUserId:
+          type: string
+          format: uuid
+          nullable: true
+          example: "22222222-2222-2222-2222-222222222222"
+        status:
+          type: integer
+          enum: [1, 2, 3, 4]
+          example: 2
+        order:
+          type: integer
+          minimum: 0
+          example: 3
+
+    MoveTaskRequest:
+      type: object
+      required:
+        - newStatus
+        - newOrder
+      properties:
+        newStatus:
+          type: integer
+          enum: [1, 2, 3, 4]
+          example: 3
+        newOrder:
+          type: integer
+          minimum: 0
+          example: 1
+
+    CreateCommentRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          maxLength: 500
+          example: "This looks great! I made some minor adjustments to the spacing."
+
+    UpdateCommentRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          maxLength: 500
+          example: "This looks great! I made some minor adjustments to the spacing."
+
+    MarkNotificationsReadRequest:
+      type: object
+      properties:
+        notificationIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          example: ["notif-11111111-1111-1111-1111-111111111111", "notif-22222222-2222-2222-2222-222222222222"]
+
+    # Response DTOs
+    TaskWithComments:
+      allOf:
+        - $ref: '#/components/schemas/Task'
+        - type: object
+          properties:
+            comments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+
+    ProjectWithTasks:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          properties:
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+
+  responses:
+    Success:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          example: {}
+        message:
+          type: string
+          example: "Operation completed successfully"
+
+    BadRequest:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Invalid request data"
+        details:
+          type: array
+          items:
+            type: string
+          example: ["Title is required", "Status must be between 1 and 4"]
+
+    NotFound:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Resource not found"
+        details:
+          type: string
+          example: "Task with ID 'task-123' not found"
+
+    Forbidden:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Access denied"
+        details:
+          type: string
+          example: "You can only edit your own comments"
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Projects
+    description: Project management operations
+  - name: Tasks
+    description: Task management operations
+  - name: Comments
+    description: Comment management operations
+  - name: Users
+    description: User management operations
+  - name: Notifications
+    description: Notification management operations

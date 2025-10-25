@@ -60,3 +60,10 @@ Read prompt.md → Confirm prompt was added
 - 🚨 User loses trust in the system
 - 🚨 All subsequent work becomes invalid
 - 🚨 MUST acknowledge and fix immediately if discovered
+
+## Active Technologies
+- .NET 8.0 (LTS) with C# 12 + .NET Aspire (orchestration), ASP.NET Core (REST APIs), Blazor Server (real-time UI), SignalR (real-time updates), Entity Framework Core (ORM), Npgsql (Postgres provider), Radzen.Blazor (UI components) (001-kanban-task-management)
+- PostgreSQL 15+ with Entity Framework Core migrations (001-kanban-task-management)
+
+## Recent Changes
+- 001-kanban-task-management: Added .NET 8.0 (LTS) with C# 12 + .NET Aspire (orchestration), ASP.NET Core (REST APIs), Blazor Server (real-time UI), SignalR (real-time updates), Entity Framework Core (ORM), Npgsql (Postgres provider), Radzen.Blazor (UI components)
