@@ -97,3 +97,7 @@ Focus on concrete code examples showing the exact circuit options, disposal patt
 ## prompt 13
 **time**: 2025-10-24
 **content**: /speckit.implement
+
+## prompt 14
+**time**: 2025-10-25
+**content**: Add readme file to describe it for study spec-kit , the demo follow the step in  Detailed Process  of https://github.com/github/spec-kit; the prompt/prompt.md record the prompt to speckit input. review each git revision to check what changed and under stand the work of spec-kit. Don't describe the funciton of the demo project.
